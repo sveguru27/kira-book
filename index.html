@@ -4,21 +4,35 @@
 <title>Кошки и любовь</title><link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
+#reader{overflow-x:clip}
 *{box-sizing:border-box}body{margin:0;color:#ffe9bf;background:radial-gradient(ellipse at top,#592654,#281638 78%) fixed;font:17px Georgia,serif;text-align:center}button,input{font:600 16px system-ui;border:none;border-radius:14px;padding:12px 17px}button{cursor:pointer;background:#ffca64;color:#391835}button:hover{filter:brightness(1.09)}button:disabled{opacity:.35}button:active{transform:scale(.96)}[hidden]{display:none!important}
 #gate{min-height:100svh;display:grid;place-content:center;padding:24px}#gate img{width:142px;border-radius:34px;transform:rotate(-5deg);box-shadow:0 12px 30px #17062088}h1{font-size:clamp(28px,5vw,47px);margin:24px 0 8px}p{line-height:1.55;margin:10px auto 20px}input{display:block;width:100%;margin:12px auto;text-align:center;background:#fff7e6;color:#321943}#pin{max-width:225px;letter-spacing:7px;font-size:23px}#msg{max-width:370px;color:#ffdcbb}#enter{width:225px}header{position:sticky;top:0;background:#321943;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;z-index:2}header button,dialog button{font-size:14px;padding:10px}header button{background:#ffffff14;color:#fff4db}#cat{padding:0;background:none}#cat img{display:block;width:42px;border-radius:11px}
 #shelf{max-width:1050px;margin:auto;padding:0 15px 40px}#shelf p{font-style:italic}#list{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:24px}.card{background:#fff1d2;color:#311538;text-align:left;padding:10px;border-radius:9px;box-shadow:0 10px 24px #18091f66;display:flex;flex-direction:column;gap:9px}.card img{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:top;border-radius:4px}.card span{font:bold 23px Georgia}.card small{color:#993353}#front{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#front button{font-size:14px}
 #paper{display:block;margin:auto;max-width:100%;height:auto;width:min(100%,calc((100dvh - 119px)*.66666));cursor:zoom-in}#paper.big{width:min(100%,1200px);cursor:zoom-out}#paper.turn{animation:flip .33s ease-out;transform-origin:left center}@keyframes flip{from{transform:perspective(1200px) rotateY(-16deg);opacity:.4}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 footer{display:flex;align-items:center;justify-content:center;gap:16px;position:sticky;bottom:0;background:#281638;padding:6px 6px max(6px,env(safe-area-inset-bottom))}footer button{font-size:21px;padding:8px 22px}#counter{min-width:100px}#status{padding:10vh 0}dialog{border:none;background:#fff2d6;color:#321943;width:min(420px,92vw);border-radius:18px}dialog::backdrop{background:#14041cc9}#quote{position:fixed;top:60px;z-index:4;left:50%;transform:translateX(-50%);width:min(340px,88%);background:#fff3dc;color:#321943;padding:18px;border-radius:20px;box-shadow:0 10px 32px #170c26aa;font:bold 19px Georgia}
 @media(max-width:700px){#list{grid-template-columns:1fr;gap:13px}.card{display:grid;grid-template-columns:33% 1fr;align-items:center;gap:4px 12px}.card img{grid-row:span 2;aspect-ratio:1.2}.card span{font-size:19px}.card small{align-self:end}header{gap:4px}header button{padding:10px 7px;font-size:13px}#front button{padding:10px}#paper{margin-block:auto}#reader{display:flex;flex-direction:column;min-height:calc(100dvh - 54px)}}
+#share{display:flex;align-items:center;gap:6px;padding:4px 9px;background:#ffca64;color:#391835}
+#invite h2{margin:8px 0}#invite p{font-size:16px;margin:12px auto}#invite button{margin:4px}#cancel{background:none;text-decoration:underline}#result{color:#68284f;font-weight:bold}#manual{font:14px system-ui;text-align:left;border:1px solid #68284f}
+@media(max-width:620px){#share span{display:none}#share{padding:4px}header{flex-wrap:wrap}}
+@media(max-width:370px){header button{font-size:12px;padding:10px 4px}#cat img{width:34px}}
 </style>
 <main id="gate"><form><img src="icon192.png" alt="Рыжий Коржик"><h1>Стой! Кто идёт?</h1><p>Мне поручили охранять эту книгу.<br>Без пароля никого не пускаю.<br>Даже если у вас сметана.</p>
 <input hidden id="link" aria-label="Личная ссылка" placeholder="Вставь личную ссылку">
 <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" required maxlength="4" placeholder="••••" aria-label="Четыре цифры"><button id="enter">Открыть книгу</button><div id="msg" role="status"></div></form></main>
-<div id="app" hidden><header><button id="cat" aria-label="Что скажет Коржик?"><img src="icon192.png" alt=""></button><button id="toc">Оглавление</button><button id="zoom">По ширине</button><button id="add">Ярлык</button><button id="lock">Выйти</button></header>
+<div id="app" hidden><header><button id="cat" aria-label="Что скажет Коржик?"><img src="icon192.png" alt=""></button><button id="toc">Оглавление</button><button id="zoom">По ширине</button><button id="share" aria-label="Поделиться книгой" title="Поделиться книгой"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36" stroke="#57233b" stroke-width="1.6"><rect x="3" y="12" width="30" height="21" rx="3" fill="#fff5dc"/><path d="M4 14L18 25 32 14M4 31L14 22M32 31L22 22" fill="none"/><g fill="#ff892b"><ellipse cx="11" cy="8" rx="3" ry="4"/><ellipse cx="18" cy="5" rx="3" ry="4"/><ellipse cx="25" cy="8" rx="3" ry="4"/><path d="M11 15Q18 4 25 15Q29 23 18 20Q7 23 11 15Z"/></g></svg><span>Поделиться книгой</span></button><button id="add">Ярлык</button><button id="lock">Выйти</button></header>
 <div id="quote" hidden></div>
 <section id="shelf" hidden><h1>Кира, кошки и любовь</h1><p>Маленькие истории большой любви</p><div id="front"></div><div id="list"></div></section>
 <section id="reader"><div id="status" role="status"></div><img id="paper" hidden alt=""><footer><button id="back" aria-label="Назад">←</button><span id="counter"></span><button id="next" aria-label="Вперёд">→</button></footer></section></div>
 <dialog><h2>Коржик на главном экране</h2><p>На iPhone открой личную ссылку в Safari. Нажми «Поделиться» → «На экран Домой».</p><p>На Android открой личную ссылку в Chrome. В меню ⋮ выбери «Добавить на главный экран».</p><p>Если ярлык попросит ссылку, вставь её один раз целиком.</p><button id="ok">Понятно</button></dialog>
+<dialog id="invite" aria-labelledby="shareTitle">
+<h2 id="shareTitle">Поделиться книгой</h2>
+<p><b>Поделись книжкой с теми, кому ты доверяешь.</b></p>
+<p id="greeting">🐾 Привет! Знакомься — это я и мои кошки! Читай наши приключения в книге «Кира, кошки и любовь».</p>
+<p>Пароль отправь отдельно. Ссылку можно переслать дальше.</p>
+<button id="send">Выбрать приложение</button><button id="copy">Скопировать ссылку</button>
+<input hidden readonly id="manual" aria-label="Личная ссылка на книгу">
+<div id="result" role="status"></div><button id="cancel">Закрыть</button>
+</dialog>
 <script>
 const $=s=>document.querySelector(s),id=s=>$('#'+s),pin=id('pin'),link=id('link'),paper=id('paper'),statusBox=id('status'),sub=crypto.subtle
 let key,secret,at=0,serial=0,q=0,timer,touch
@@ -65,7 +79,24 @@ id('zoom').onclick=paper.onclick=()=>{id('zoom').textContent=paper.classList.tog
 id('add').onclick=()=>$('dialog').showModal();id('ok').onclick=()=>$('dialog').close()
 id('lock').onclick=()=>location.reload()
 id('cat').onclick=()=>{let b=id('quote');b.hidden=false;b.textContent=['Я образование получал.','А ты его подотри.','Началась проверка по математике…','А обед?'][q++%4];clearTimeout(timer);timer=setTimeout(()=>b.hidden=true,2800)}
-onkeydown=e=>{if(id('app').hidden||$('dialog').open||id('reader').hidden)return;if(e.key==='ArrowRight')show(at+1);if(e.key==='ArrowLeft')show(at-1)}
+const invite=id('invite'),manual=id('manual'),result=id('result')
+function bookLink(){return new URL('./',location.href).href+'#'+secret}
+id('share').onclick=()=>{
+ result.textContent='';manual.hidden=true;id('send').hidden=typeof navigator.share!=='function'
+ invite.showModal()
+}
+id('cancel').onclick=()=>invite.close()
+invite.onclose=()=>{manual.value=''}
+id('send').onclick=async()=>{
+ result.textContent=''
+ try{await navigator.share({title:document.title,text:id('greeting').textContent,url:bookLink()});invite.close()}
+ catch(e){if(e.name!=='AbortError')result.textContent='Скопируй ссылку и вставь её в сообщение.'}
+}
+id('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(bookLink());result.textContent='Ссылка скопирована. Вставь её в сообщение.'}
+ catch{manual.hidden=false;manual.value=bookLink();manual.focus();manual.select();result.textContent='Скопируй выделенную ссылку.'}
+}
+onkeydown=e=>{if(id('app').hidden||$('dialog[open]')||id('reader').hidden)return;if(e.key==='ArrowRight')show(at+1);if(e.key==='ArrowLeft')show(at-1)}
 paper.ontouchstart=e=>touch=e.touches.length===1?e.touches[0]:null
 paper.ontouchend=e=>{if(!touch||visualViewport?.scale>1)return;let p=e.changedTouches[0],x=p.clientX-touch.clientX;if(Math.abs(x)>55&&Math.abs(x)>2*Math.abs(p.clientY-touch.clientY))show(at-Math.sign(x));touch=null}
 </script></html>
