@@ -17,29 +17,29 @@ footer{display:flex;align-items:center;justify-content:center;gap:16px;position:
 @media(max-width:370px){header button{font-size:12px;padding:10px 4px}#cat img{width:34px}}
 </style>
 <main id="gate"><form><img src="icon192.png" alt="Рыжий Коржик"><h1>Стой! Кто идёт?</h1><p>Мне поручили охранять эту книгу.<br>Без пароля никого не пускаю.<br>Даже если у вас сметана.</p>
-<input hidden id="link" aria-label="Личная ссылка" placeholder="Вставь личную ссылку">
+
 <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" required maxlength="4" placeholder="••••" aria-label="Четыре цифры"><button id="enter">Открыть книгу</button><div id="msg" role="status"></div></form></main>
 <div id="app" hidden><header><button id="cat" aria-label="Что скажет Коржик?"><img src="icon192.png" alt=""></button><button id="toc">Оглавление</button><button id="zoom">По ширине</button><button id="share" aria-label="Поделиться книгой" title="Поделиться книгой"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36" stroke="#57233b" stroke-width="1.6"><rect x="3" y="12" width="30" height="21" rx="3" fill="#fff5dc"/><path d="M4 14L18 25 32 14M4 31L14 22M32 31L22 22" fill="none"/><g fill="#ff892b"><ellipse cx="11" cy="8" rx="3" ry="4"/><ellipse cx="18" cy="5" rx="3" ry="4"/><ellipse cx="25" cy="8" rx="3" ry="4"/><path d="M11 15Q18 4 25 15Q29 23 18 20Q7 23 11 15Z"/></g></svg><span>Поделиться книгой</span></button><button id="add">Ярлык</button><button id="lock">Выйти</button></header>
 <div id="quote" hidden></div>
 <section id="shelf" hidden><h1>Кира, кошки и любовь</h1><p>Маленькие истории большой любви</p><div id="front"></div><div id="list"></div></section>
 <section id="reader"><div id="status" role="status"></div><img id="paper" hidden alt=""><footer><button id="back" aria-label="Назад">←</button><span id="counter"></span><button id="next" aria-label="Вперёд">→</button></footer></section></div>
-<dialog><h2>Коржик на главном экране</h2><p>На iPhone открой личную ссылку в Safari. Нажми «Поделиться» → «На экран Домой».</p><p>На Android открой личную ссылку в Chrome. В меню ⋮ выбери «Добавить на главный экран».</p><p>Если ярлык попросит ссылку, вставь её один раз целиком.</p><button id="ok">Понятно</button></dialog>
+<dialog><h2>Коржик на главном экране</h2><p>На iPhone открой книгу в Safari. Нажми «Поделиться» → «На экран Домой».</p><p>На Android открой книгу в Chrome. В меню ⋮ выбери «Добавить на главный экран».</p><p>Для входа нужен только четырёхзначный код.</p><button id="ok">Понятно</button></dialog>
 <dialog id="invite" aria-labelledby="shareTitle">
 <h2 id="shareTitle">Поделиться книгой</h2>
 <p><b>Поделись книжкой с теми, кому ты доверяешь.</b></p>
 <p id="greeting">🐾 Привет! Знакомься — это я и мои кошки! Читай наши приключения в книге «Кира, кошки и любовь».</p>
 <p>Пароль отправь отдельно. Ссылку можно переслать дальше.</p>
 <button id="send">Выбрать приложение</button><button id="copy">Скопировать ссылку</button>
-<input hidden readonly id="manual" aria-label="Личная ссылка на книгу">
+<input hidden readonly id="manual" aria-label="Ссылка на книгу">
 <div id="result" role="status"></div><button id="cancel">Закрыть</button>
 </dialog>
 <script>
-const $=s=>document.querySelector(s),id=s=>$('#'+s),pin=id('pin'),link=id('link'),paper=id('paper'),statusBox=id('status'),sub=crypto.subtle
-let key,secret,at=0,serial=0,q=0,timer,touch
+const $=s=>document.querySelector(s),id=s=>$('#'+s),pin=id('pin'),paper=id('paper'),statusBox=id('status'),sub=crypto.subtle
+let key,at=0,serial=0,q=0,timer,touch
 const get=k=>{try{return localStorage.getItem('tails-'+k)}catch{}},save=(k,v)=>{try{localStorage.setItem('tails-'+k,v)}catch{}}
-const token=()=>location.hash.slice(1)||link.value.trim().split('#').pop()||get('link')
-if(!token()){link.hidden=false;id('msg').textContent='Для первого входа нужна личная ссылка.'}
-const data=async n=>{let r=await fetch('p/'+n+'.bin');if(!r.ok)throw Error('network');return new Uint8Array(await r.arrayBuffer())}
+if(location.hash)history.replaceState(null,'',location.pathname+location.search)
+try{localStorage.removeItem('tails-link')}catch{}
+const data=async n=>{let r=await fetch('pages/'+n+'.bin');if(!r.ok)throw Error('network');return new Uint8Array(await r.arrayBuffer())}
 const urls=new Map()
 async function page(n,bytes){
  if(urls.has(n))return urls.get(n)
@@ -49,14 +49,15 @@ async function page(n,bytes){
  return url
 }
 $('form').onsubmit=async e=>{
- e.preventDefault();secret=token();if(!secret)return
+ e.preventDefault()
  id('enter').disabled=true;id('msg').textContent='Коржик проверяет…'
  try{
- let b=await data(0),mat=await sub.importKey('raw',new TextEncoder().encode(secret+'|'+pin.value),'PBKDF2',false,['deriveKey'])
+ let b=await data(0),mat=await sub.importKey('raw',new TextEncoder().encode(pin.value),'PBKDF2',false,['deriveKey'])
  key=await sub.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:600000,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['decrypt'])
- await page(0,b);save('link',secret);pin.value='';id('gate').hidden=true;id('app').hidden=false
+ await page(0,b);pin.value=''
+ id('gate').hidden=true;id('app').hidden=false
  document.title='Кира, кошки и любовь';if(+get('page')>0)shelf();else show(0)
- }catch(err){id('msg').textContent=err.name==='OperationError'?'Проверь код и личную ссылку.':'Не удалось загрузить книгу. Проверь интернет.';pin.select()}
+ }catch(err){id('msg').textContent=err.name==='OperationError'?'Проверь код и попробуй ещё раз.':'Не удалось загрузить книгу. Проверь интернет.';pin.select()}
  finally{id('enter').disabled=false}
 }
 const chapters=[[2,'Одна мечта на пятерых',8],[10,'Коржик всё проверил!',10],[20,'Как Коржик вместо Киры в школу пошёл',12]]
@@ -80,7 +81,7 @@ id('add').onclick=()=>$('dialog').showModal();id('ok').onclick=()=>$('dialog').c
 id('lock').onclick=()=>location.reload()
 id('cat').onclick=()=>{let b=id('quote');b.hidden=false;b.textContent=['Я образование получал.','А ты его подотри.','Началась проверка по математике…','А обед?'][q++%4];clearTimeout(timer);timer=setTimeout(()=>b.hidden=true,2800)}
 const invite=id('invite'),manual=id('manual'),result=id('result')
-function bookLink(){return new URL('./',location.href).href+'#'+secret}
+function bookLink(){return new URL('./',location.href).href}
 id('share').onclick=()=>{
  result.textContent='';manual.hidden=true;id('send').hidden=typeof navigator.share!=='function'
  invite.showModal()
