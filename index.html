@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#321943">
+<title>Кошки и любовь</title><link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ffe9bf;background:radial-gradient(ellipse at top,#592654,#281638 78%) fixed;font:17px Georgia,serif;text-align:center}button,input{font:600 16px system-ui;border:none;border-radius:14px;padding:12px 17px}button{cursor:pointer;background:#ffca64;color:#391835}button:hover{filter:brightness(1.09)}button:disabled{opacity:.35}button:active{transform:scale(.96)}[hidden]{display:none!important}
+#gate{min-height:100svh;display:grid;place-content:center;padding:24px}#gate img{width:142px;border-radius:34px;transform:rotate(-5deg);box-shadow:0 12px 30px #17062088}h1{font-size:clamp(28px,5vw,47px);margin:24px 0 8px}p{line-height:1.55;margin:10px auto 20px}input{display:block;width:100%;margin:12px auto;text-align:center;background:#fff7e6;color:#321943}#pin{max-width:225px;letter-spacing:7px;font-size:23px}#msg{max-width:370px;color:#ffdcbb}#enter{width:225px}header{position:sticky;top:0;background:#321943;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;z-index:2}header button,dialog button{font-size:14px;padding:10px}header button{background:#ffffff14;color:#fff4db}#cat{padding:0;background:none}#cat img{display:block;width:42px;border-radius:11px}
+#shelf{max-width:1050px;margin:auto;padding:0 15px 40px}#shelf p{font-style:italic}#list{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:24px}.card{background:#fff1d2;color:#311538;text-align:left;padding:10px;border-radius:9px;box-shadow:0 10px 24px #18091f66;display:flex;flex-direction:column;gap:9px}.card img{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:top;border-radius:4px}.card span{font:bold 23px Georgia}.card small{color:#993353}#front{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#front button{font-size:14px}
+#paper{display:block;margin:auto;max-width:100%;height:auto;width:min(100%,calc((100dvh - 119px)*.66666));cursor:zoom-in}#paper.big{width:min(100%,1200px);cursor:zoom-out}#paper.turn{animation:flip .33s ease-out;transform-origin:left center}@keyframes flip{from{transform:perspective(1200px) rotateY(-16deg);opacity:.4}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+footer{display:flex;align-items:center;justify-content:center;gap:16px;position:sticky;bottom:0;background:#281638;padding:6px 6px max(6px,env(safe-area-inset-bottom))}footer button{font-size:21px;padding:8px 22px}#counter{min-width:100px}#status{padding:10vh 0}dialog{border:none;background:#fff2d6;color:#321943;width:min(420px,92vw);border-radius:18px}dialog::backdrop{background:#14041cc9}#quote{position:fixed;top:60px;z-index:4;left:50%;transform:translateX(-50%);width:min(340px,88%);background:#fff3dc;color:#321943;padding:18px;border-radius:20px;box-shadow:0 10px 32px #170c26aa;font:bold 19px Georgia}
+@media(max-width:700px){#list{grid-template-columns:1fr;gap:13px}.card{display:grid;grid-template-columns:33% 1fr;align-items:center;gap:4px 12px}.card img{grid-row:span 2;aspect-ratio:1.2}.card span{font-size:19px}.card small{align-self:end}header{gap:4px}header button{padding:10px 7px;font-size:13px}#front button{padding:10px}#paper{margin-block:auto}#reader{display:flex;flex-direction:column;min-height:calc(100dvh - 54px)}}
+</style>
+<main id="gate"><form><img src="icon192.png" alt="Рыжий Коржик"><h1>Стой! Кто идёт?</h1><p>Мне поручили охранять эту книгу.<br>Без пароля никого не пускаю.<br>Даже если у вас сметана.</p>
+<input hidden id="link" aria-label="Личная ссылка" placeholder="Вставь личную ссылку">
+<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" required maxlength="4" placeholder="••••" aria-label="Четыре цифры"><button id="enter">Открыть книгу</button><div id="msg" role="status"></div></form></main>
+<div id="app" hidden><header><button id="cat" aria-label="Что скажет Коржик?"><img src="icon192.png" alt=""></button><button id="toc">Оглавление</button><button id="zoom">По ширине</button><button id="add">Ярлык</button><button id="lock">Выйти</button></header>
+<div id="quote" hidden></div>
+<section id="shelf" hidden><h1>Кира, кошки и любовь</h1><p>Маленькие истории большой любви</p><div id="front"></div><div id="list"></div></section>
+<section id="reader"><div id="status" role="status"></div><img id="paper" hidden alt=""><footer><button id="back" aria-label="Назад">←</button><span id="counter"></span><button id="next" aria-label="Вперёд">→</button></footer></section></div>
+<dialog><h2>Коржик на главном экране</h2><p>На iPhone открой личную ссылку в Safari. Нажми «Поделиться» → «На экран Домой».</p><p>На Android открой личную ссылку в Chrome. В меню ⋮ выбери «Добавить на главный экран».</p><p>Если ярлык попросит ссылку, вставь её один раз целиком.</p><button id="ok">Понятно</button></dialog>
+<script>
+const $=s=>document.querySelector(s),id=s=>$('#'+s),pin=id('pin'),link=id('link'),paper=id('paper'),statusBox=id('status'),sub=crypto.subtle
+let key,secret,at=0,serial=0,q=0,timer,touch
+const get=k=>{try{return localStorage.getItem('tails-'+k)}catch{}},save=(k,v)=>{try{localStorage.setItem('tails-'+k,v)}catch{}}
+const token=()=>location.hash.slice(1)||link.value.trim().split('#').pop()||get('link')
+if(!token()){link.hidden=false;id('msg').textContent='Для первого входа нужна личная ссылка.'}
+const data=async n=>{let r=await fetch('p/'+n+'.bin');if(!r.ok)throw Error('network');return new Uint8Array(await r.arrayBuffer())}
+const urls=new Map()
+async function page(n,bytes){
+ if(urls.has(n))return urls.get(n)
+ let b=bytes||await data(n),plain=await sub.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28))
+ let url=URL.createObjectURL(new Blob([plain],{type:'image/jpeg'}));urls.set(n,url)
+ if(urls.size>8){for(let [i,u] of urls)if(i!==at&&i!==n){URL.revokeObjectURL(u);urls.delete(i);break}}
+ return url
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();secret=token();if(!secret)return
+ id('enter').disabled=true;id('msg').textContent='Коржик проверяет…'
+ try{
+ let b=await data(0),mat=await sub.importKey('raw',new TextEncoder().encode(secret+'|'+pin.value),'PBKDF2',false,['deriveKey'])
+ key=await sub.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:600000,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['decrypt'])
+ await page(0,b);save('link',secret);pin.value='';id('gate').hidden=true;id('app').hidden=false
+ document.title='Кира, кошки и любовь';if(+get('page')>0)shelf();else show(0)
+ }catch(err){id('msg').textContent=err.name==='OperationError'?'Проверь код и личную ссылку.':'Не удалось загрузить книгу. Проверь интернет.';pin.select()}
+ finally{id('enter').disabled=false}
+}
+const chapters=[[2,'Одна мечта на пятерых',8],[10,'Коржик всё проверил!',10],[20,'Как Коржик вместо Киры в школу пошёл',12]]
+function shelf(){
+ serial++;id('reader').hidden=true;id('shelf').hidden=false;id('zoom').hidden=true;id('front').replaceChildren();id('list').replaceChildren()
+ for(let [n,t] of [[0,'Обложка'],[1,'Посвящение'],[+get('page'),'Продолжить чтение']]){if(!n&&t.startsWith('Прод'))continue;let btn=document.createElement('button');btn.textContent=t;btn.onclick=()=>show(n);id('front').append(btn)}
+ chapters.forEach(([n,t,count],i)=>{let btn=document.createElement('button');btn.className='card';btn.innerHTML='<img alt=""><small>История '+(i+1)+' · '+count+' стр.</small><span>'+t+'</span>';btn.onclick=()=>show(n);id('list').append(btn);page(n).then(u=>btn.firstChild.src=u).catch(()=>btn.firstChild.hidden=true)})
+ scrollTo(0,0)
+}
+async function show(n){
+ if(n>31)return shelf();if(n<0)return
+ at=n;let ticket=++serial;id('reader').hidden=false;id('shelf').hidden=true;id('zoom').hidden=false
+ paper.hidden=true;paper.classList.remove('turn');statusBox.hidden=false;statusBox.textContent='Листаем…'
+ id('back').disabled=!n;id('next').textContent=n===31?'К оглавлению':'→';id('counter').textContent=n===0?'Обложка':n===1?'Посвящение':(n+1)+' / 32'
+ try{let u=await page(n);if(ticket!==serial)return;paper.src=u;paper.alt='Страница '+(n+1);paper.hidden=false;statusBox.hidden=true;paper.classList.add('turn');save('page',n);scrollTo(0,0)}
+ catch{if(ticket===serial){statusBox.innerHTML='<button>Загрузить ещё раз</button>';statusBox.firstChild.onclick=()=>show(n)}}
+}
+id('back').onclick=()=>show(at-1);id('next').onclick=()=>show(at+1);id('toc').onclick=shelf
+id('zoom').onclick=paper.onclick=()=>{id('zoom').textContent=paper.classList.toggle('big')?'Целиком':'По ширине'}
+id('add').onclick=()=>$('dialog').showModal();id('ok').onclick=()=>$('dialog').close()
+id('lock').onclick=()=>location.reload()
+id('cat').onclick=()=>{let b=id('quote');b.hidden=false;b.textContent=['Я образование получал.','А ты его подотри.','Началась проверка по математике…','А обед?'][q++%4];clearTimeout(timer);timer=setTimeout(()=>b.hidden=true,2800)}
+onkeydown=e=>{if(id('app').hidden||$('dialog').open||id('reader').hidden)return;if(e.key==='ArrowRight')show(at+1);if(e.key==='ArrowLeft')show(at-1)}
+paper.ontouchstart=e=>touch=e.touches.length===1?e.touches[0]:null
+paper.ontouchend=e=>{if(!touch||visualViewport?.scale>1)return;let p=e.changedTouches[0],x=p.clientX-touch.clientX;if(Math.abs(x)>55&&Math.abs(x)>2*Math.abs(p.clientY-touch.clientY))show(at-Math.sign(x));touch=null}
+</script></html>
