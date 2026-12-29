@@ -15,6 +15,7 @@ footer{display:flex;align-items:center;justify-content:center;gap:16px;position:
 #invite h2{margin:8px 0}#invite p{font-size:16px;margin:12px auto}#invite button{margin:4px}#cancel{background:none;text-decoration:underline}#result{color:#68284f;font-weight:bold}#manual{font:14px system-ui;text-align:left;border:1px solid #68284f}
 @media(max-width:620px){#share span{display:none}#share{padding:4px}header{flex-wrap:wrap}}
 @media(max-width:370px){header button{font-size:12px;padding:10px 4px}#cat img{width:34px}}
+#list .card img{aspect-ratio:2/3;object-fit:contain}
 </style>
 <main id="gate"><form><img src="icon192.png" alt="Рыжий Коржик"><h1>Стой! Кто идёт?</h1><p>Мне поручили охранять эту книгу.<br>Без пароля никого не пускаю.<br>Даже если у вас сметана.</p>
 
@@ -39,7 +40,8 @@ let key,at=0,serial=0,q=0,timer,touch
 const get=k=>{try{return localStorage.getItem('tails-'+k)}catch{}},save=(k,v)=>{try{localStorage.setItem('tails-'+k,v)}catch{}}
 if(location.hash)history.replaceState(null,'',location.pathname+location.search)
 try{localStorage.removeItem('tails-link')}catch{}
-const data=async n=>{let r=await fetch('pages/'+n+'.bin');if(!r.ok)throw Error('network');return new Uint8Array(await r.arrayBuffer())}
+const order=[0,1,32,...Array.from({length:8},(_,i)=>2+i),33,...Array.from({length:10},(_,i)=>10+i),34,...Array.from({length:12},(_,i)=>20+i)]
+const data=async n=>{let r=await fetch('pages/'+order[n]+'.bin');if(!r.ok)throw Error('network');return new Uint8Array(await r.arrayBuffer())}
 const urls=new Map()
 async function page(n,bytes){
  if(urls.has(n))return urls.get(n)
@@ -60,19 +62,19 @@ $('form').onsubmit=async e=>{
  }catch(err){id('msg').textContent=err.name==='OperationError'?'Проверь код и попробуй ещё раз.':'Не удалось загрузить книгу. Проверь интернет.';pin.select()}
  finally{id('enter').disabled=false}
 }
-const chapters=[[2,'Одна мечта на пятерых',8],[10,'Коржик всё проверил!',10],[20,'Как Коржик вместо Киры в школу пошёл',12]]
+const chapters=[[2,'Одна мечта на пятерых',9],[11,'Коржик всё проверил!',11],[22,'Как Коржик вместо Киры в школу пошёл',13]]
 function shelf(){
  serial++;id('reader').hidden=true;id('shelf').hidden=false;id('zoom').hidden=true;id('front').replaceChildren();id('list').replaceChildren()
- for(let [n,t] of [[0,'Обложка'],[1,'Посвящение'],[+get('page'),'Продолжить чтение']]){if(!n&&t.startsWith('Прод'))continue;let btn=document.createElement('button');btn.textContent=t;btn.onclick=()=>show(n);id('front').append(btn)}
+ for(let [n,t] of [[0,'Обложка'],[1,'Посвящение'],[order.indexOf(+get('page')),'Продолжить чтение']]){if(n<=0&&t.startsWith('Прод'))continue;let btn=document.createElement('button');btn.textContent=t;btn.onclick=()=>show(n);id('front').append(btn)}
  chapters.forEach(([n,t,count],i)=>{let btn=document.createElement('button');btn.className='card';btn.innerHTML='<img alt=""><small>История '+(i+1)+' · '+count+' стр.</small><span>'+t+'</span>';btn.onclick=()=>show(n);id('list').append(btn);page(n).then(u=>btn.firstChild.src=u).catch(()=>btn.firstChild.hidden=true)})
  scrollTo(0,0)
 }
 async function show(n){
- if(n>31)return shelf();if(n<0)return
+ if(n>=order.length)return shelf();if(n<0)return
  at=n;let ticket=++serial;id('reader').hidden=false;id('shelf').hidden=true;id('zoom').hidden=false
  paper.hidden=true;paper.classList.remove('turn');statusBox.hidden=false;statusBox.textContent='Листаем…'
- id('back').disabled=!n;id('next').textContent=n===31?'К оглавлению':'→';id('counter').textContent=n===0?'Обложка':n===1?'Посвящение':(n+1)+' / 32'
- try{let u=await page(n);if(ticket!==serial)return;paper.src=u;paper.alt='Страница '+(n+1);paper.hidden=false;statusBox.hidden=true;paper.classList.add('turn');save('page',n);scrollTo(0,0)}
+ id('back').disabled=!n;id('next').textContent=n===order.length-1?'К оглавлению':'→';id('counter').textContent=n===0?'Обложка':n===1?'Посвящение':(n+1)+' / '+order.length
+ try{let u=await page(n);if(ticket!==serial)return;paper.src=u;paper.alt=chapters.find(c=>c[0]===n)?.[1]||'Страница '+(n+1);paper.hidden=false;statusBox.hidden=true;paper.classList.add('turn');save('page',order[n]);scrollTo(0,0)}
  catch{if(ticket===serial){statusBox.innerHTML='<button>Загрузить ещё раз</button>';statusBox.firstChild.onclick=()=>show(n)}}
 }
 id('back').onclick=()=>show(at-1);id('next').onclick=()=>show(at+1);id('toc').onclick=shelf
