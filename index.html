@@ -40,7 +40,7 @@ let key,at=0,serial=0,q=0,timer,touch
 const get=k=>{try{return localStorage.getItem('tails-'+k)}catch{}},save=(k,v)=>{try{localStorage.setItem('tails-'+k,v)}catch{}}
 if(location.hash)history.replaceState(null,'',location.pathname+location.search)
 try{localStorage.removeItem('tails-link')}catch{}
-const order=[0,1,32,...Array.from({length:8},(_,i)=>2+i),33,...Array.from({length:10},(_,i)=>10+i),34,...Array.from({length:12},(_,i)=>20+i)]
+const order=[0,1,32,...Array.from({length:8},(_,i)=>2+i),33,...Array.from({length:10},(_,i)=>10+i),34,...Array.from({length:12},(_,i)=>20+i),...Array.from({length:19},(_,i)=>35+i)]
 const data=async n=>{let r=await fetch('pages/'+order[n]+'.bin');if(!r.ok)throw Error('network');return new Uint8Array(await r.arrayBuffer())}
 const urls=new Map()
 async function page(n,bytes){
@@ -62,7 +62,7 @@ $('form').onsubmit=async e=>{
  }catch(err){id('msg').textContent=err.name==='OperationError'?'Проверь код и попробуй ещё раз.':'Не удалось загрузить книгу. Проверь интернет.';pin.select()}
  finally{id('enter').disabled=false}
 }
-const chapters=[[2,'Одна мечта на пятерых',9],[11,'Коржик всё проверил!',11],[22,'Как Коржик вместо Киры в школу пошёл',13]]
+const chapters=[[2,'Одна мечта на пятерых',9],[11,'Коржик всё проверил!',11],[22,'Как Коржик вместо Киры в школу пошёл',13],[35,'Можно, я тоже?',19]]
 function shelf(){
  serial++;id('reader').hidden=true;id('shelf').hidden=false;id('zoom').hidden=true;id('front').replaceChildren();id('list').replaceChildren()
  for(let [n,t] of [[0,'Обложка'],[1,'Посвящение'],[order.indexOf(+get('page')),'Продолжить чтение']]){if(n<=0&&t.startsWith('Прод'))continue;let btn=document.createElement('button');btn.textContent=t;btn.onclick=()=>show(n);id('front').append(btn)}
